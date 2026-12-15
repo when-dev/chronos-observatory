@@ -72,7 +72,7 @@ export class JournalOverlay extends Container {
 		this.date.position.set(left + 82, top + 124)
 		this.body.position.set(left + 80, top + 180)
 		this.counter.anchor.set(0.5)
-		this.counter.position.set(0, top + PAGE_HEIGHT - 56)
+		this.counter.position.set(0, top + PAGE_HEIGHT - 112)
 
 		const buttonOptions = { audio: context.audio, width: 150, height: 52, fontSize: 18 }
 		this.previous = new Button({ ...buttonOptions, label: '‹ PREV', onClick: () => this.turn(-1) })
@@ -80,7 +80,7 @@ export class JournalOverlay extends Container {
 		this.next = new Button({ ...buttonOptions, label: 'NEXT ›', onClick: () => this.turn(1) })
 		this.next.position.set(left + PAGE_WIDTH - 130, top + PAGE_HEIGHT - 56)
 		const close = new Button({ ...buttonOptions, label: 'CLOSE', onClick: () => this.close() })
-		close.position.set(left + PAGE_WIDTH - 110, top + 60)
+		close.position.set(0, top + PAGE_HEIGHT - 56)
 
 		this.page.addChild(
 			parchment,
