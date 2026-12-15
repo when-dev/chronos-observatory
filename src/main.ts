@@ -2,15 +2,8 @@ import { Application, Container, type Ticker } from 'pixi.js'
 import { DESIGN_WIDTH, DESIGN_HEIGHT } from './config'
 import { AstrolabeHall } from './scenes/AstrolabeHall'
 
-function fitToScreen(
-	world: Container,
-	screenWidth: number,
-	screenHeight: number,
-): void {
-	const scale = Math.min(
-		screenWidth / DESIGN_WIDTH,
-		screenHeight / DESIGN_HEIGHT,
-	)
+function fitToScreen(world: Container, screenWidth: number, screenHeight: number): void {
+	const scale = Math.min(screenWidth / DESIGN_WIDTH, screenHeight / DESIGN_HEIGHT)
 
 	world.scale.set(scale)
 	world.position.set(

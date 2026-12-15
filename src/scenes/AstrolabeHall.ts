@@ -9,7 +9,6 @@ export class AstrolabeHall implements Scene {
 	readonly view = new Container()
 	private readonly ring: Graphics
 
-
 	constructor() {
 		const background = new Graphics()
 			.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT)
@@ -26,7 +25,7 @@ export class AstrolabeHall implements Scene {
 		this.view.addChild(background, this.ring)
 	}
 
-	update(ticker: Ticker): void {	
+	update(ticker: Ticker): void {
 		this.ring.rotation += RING_SPEED * ticker.deltaTime
 	}
 
