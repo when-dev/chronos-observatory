@@ -162,6 +162,11 @@ export class MirrorGallery extends RoomScene {
 		this.trace = this.computeTrace()
 		this.restoreProgress()
 		this.start()
+
+		// A visit that ended during the vision picks up where it stopped
+		if (!this.solved && this.trace.solved && this.hasFlag(FLAG.lampLit)) {
+			void this.tweens.wait(800).then(() => this.onSolved())
+		}
 	}
 
 	protected override getHints(): string[] {
@@ -816,33 +821,56 @@ export class MirrorGallery extends RoomScene {
 
 	/** For a few breaths the gallery shows the harbour of Syracuse as it was. */
 	private async showVision(): Promise<void> {
-		const ghost = new Graphics()
-		ghost.rect(0, 560, 1920, 4).fill({ color: PALETTE.azure, alpha: 0.6 })
-		for (let i = 0; i < 6; i++) {
-			const y = 590 + i * 26
-			ghost.moveTo(200 + i * 40, y).lineTo(1720 - i * 40, y)
-		}
-		ghost.stroke({ width: 2, color: PALETTE.azure, alpha: 0.25 })
-		this.vision.addChild(ghost)
+		// A dark veil dims the gallery; the ghost harbour glows additively above it
+		const veil = new Graphics().rect(0, 0, 1920, 1080).fill({ color: 0x050a16, alpha: 0.72 })
+		const ghost = new Container()
+		ghost.blendMode = 'add'
 
-		const ships = [this.createTrireme(), this.createTrireme()]
-		ships[0].position.set(-300, 560)
-		ships[1].position.set(-800, 600)
-		ships[1].scale.set(0.7)
-		this.vision.addChild(...ships)
+		const sea = new Graphics()
+		sea.rect(0, 640, 1920, 3).fill({ color: PALETTE.azure, alpha: 0.9 })
+		for (let i = 0; i < 9; i++) {
+			const y = 660 + i * 24 + i * i * 2
+			sea.moveTo(120 + i * 30, y).lineTo(1800 - i * 30, y)
+		}
+		sea.stroke({ width: 2, color: PALETTE.azure, alpha: 0.3 })
+		const sun = createGlow(PALETTE.amber, 260, 0.55)
+		sun.position.set(1400, 600)
+		const sunDisc = new Graphics().circle(1400, 600, 46).fill({ color: PALETTE.amber, alpha: 0.6 })
+		const temple = new Graphics()
+		temple.poly([180, 560, 420, 560, 300, 500]).fill({ color: PALETTE.azure, alpha: 0.35 })
+		for (let i = 0; i < 7; i++)
+			temple.rect(190 + i * 34, 566, 10, 74).fill({ color: PALETTE.azure, alpha: 0.35 })
+		ghost.addChild(sun, sunDisc, sea, temple)
+
+		const ships = [this.createTrireme(), this.createTrireme(), this.createTrireme()]
+		const routes = [
+			{ from: -350, to: 1250, y: 640, scale: 1.4 },
+			{ from: -900, to: 700, y: 700, scale: 1 },
+			{ from: 2300, to: 1500, y: 610, scale: 0.7 },
+		]
+		ships.forEach((ship, i) => {
+			ship.position.set(routes[i].from, routes[i].y)
+			ship.scale.set(routes[i].scale * (routes[i].to < routes[i].from ? -1 : 1), routes[i].scale)
+		})
+		ghost.addChild(...ships)
+		this.vision.addChild(veil, ghost)
 		this.vision.alpha = 0
-		this.vision.blendMode = 'add'
 
 		this.context.audio.play('solved')
 		this.caption.show(
 			'For the length of a breath, the mirrors show a harbour full of ships with painted eyes.',
 			0,
 		)
-		void this.tweens.to(ships[0], { x: 1300 }, { duration: 6500, ease: easeInOutSine })
-		void this.tweens.to(ships[1], { x: 900 }, { duration: 6500, ease: easeInOutSine })
-		await this.tweens.to(this.vision, { alpha: 0.85 }, { duration: 1400 })
-		await this.tweens.wait(3200)
+		const duration = 7000
+		ships.forEach((ship, i) => {
+			void this.tweens.to(ship, { x: routes[i].to }, { duration, ease: easeInOutSine })
+		})
+		await this.tweens.to(this.vision, { alpha: 1 }, { duration: 1400 })
+		await this.tweens.wait(duration - 1400 - 1600)
 		await this.tweens.to(this.vision, { alpha: 0 }, { duration: 1600 })
+
+		// Nothing may keep animating objects that are about to be destroyed
+		for (const ship of ships) this.tweens.killTweensOf(ship)
 		this.vision.removeChildren().forEach(child => child.destroy({ children: true, context: true }))
 	}
 
@@ -850,6 +878,7 @@ export class MirrorGallery extends RoomScene {
 		const ship = new Container()
 		const color = 0x9fd0ff
 		const g = new Graphics()
+		ship.alpha = 0.95
 		g.moveTo(-160, -10)
 			.quadraticCurveTo(0, 40, 170, -14)
 			.lineTo(190, 6)
