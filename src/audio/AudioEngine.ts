@@ -9,6 +9,14 @@ export type SfxName =
 	| 'solved'
 	| 'door'
 	| 'whoosh'
+	| 'page'
+	| 'shatter'
+	| 'stone'
+	| 'gears'
+	| 'pickup'
+	| 'star'
+	| 'water'
+	| 'slide'
 
 const MASTER_VOLUME = 0.7
 const AMBIENT_VOLUME = 0.05
@@ -145,12 +153,49 @@ export class AudioEngine {
 				})
 				break
 			case 'chime':
-				this.bell(ctx, out, 1046.5, t, 0.08)
+				// Soft, low bell: a confirmation, never a fanfare
+				this.tone(ctx, out, {
+					freq: 523.25,
+					type: 'sine',
+					gain: 0.045,
+					attack: 0.01,
+					decay: 0.9,
+					t,
+				})
+				this.tone(ctx, out, { freq: 784, type: 'sine', gain: 0.015, attack: 0.01, decay: 0.6, t })
 				break
 			case 'solved':
-				;[523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) =>
-					this.bell(ctx, out, freq, t + i * 0.13, 0.07),
-				)
+				// A warm open fifth that swells and fades, felt more than heard
+				for (const freq of [110, 164.81, 220]) {
+					this.tone(ctx, out, { freq, type: 'sine', gain: 0.06, attack: 0.7, decay: 2.6, t })
+				}
+				this.noiseSweep(ctx, out, t, 2.4)
+				break
+			case 'star':
+				this.tone(ctx, out, { freq: 392, type: 'sine', gain: 0.025, attack: 0.02, decay: 0.45, t })
+				break
+			case 'water':
+				for (let i = 0; i < 6; i++) {
+					const at = t + i * 0.11 + Math.random() * 0.05
+					this.noiseBurst(ctx, out, {
+						freq: 380 + Math.random() * 300,
+						q: 4,
+						gain: 0.08,
+						decay: 0.12,
+						t: at,
+					})
+				}
+				break
+			case 'slide':
+				this.noiseBurst(ctx, out, { freq: 900, q: 1.2, gain: 0.07, decay: 0.12, t })
+				this.tone(ctx, out, {
+					freq: 196,
+					type: 'triangle',
+					gain: 0.04,
+					attack: 0.005,
+					decay: 0.08,
+					t,
+				})
 				break
 			case 'door':
 				this.noiseSweep(ctx, out, t)
@@ -158,6 +203,45 @@ export class AudioEngine {
 				break
 			case 'whoosh':
 				this.noiseSweep(ctx, out, t, 0.6)
+				break
+			case 'page':
+				this.noiseBurst(ctx, out, { freq: 3200, q: 0.7, gain: 0.09, decay: 0.16, t })
+				this.noiseBurst(ctx, out, { freq: 2200, q: 0.8, gain: 0.06, decay: 0.12, t: t + 0.09 })
+				break
+			case 'shatter':
+				this.noiseBurst(ctx, out, { freq: 1800, q: 0.9, gain: 0.35, decay: 0.35, t })
+				this.tone(ctx, out, {
+					freq: 140,
+					type: 'triangle',
+					gain: 0.25,
+					attack: 0.002,
+					decay: 0.25,
+					t,
+				})
+				for (let i = 0; i < 7; i++) {
+					const at = t + 0.12 + Math.random() * 0.7
+					this.noiseBurst(ctx, out, {
+						freq: 2500 + Math.random() * 2500,
+						q: 8,
+						gain: 0.08,
+						decay: 0.05,
+						t: at,
+					})
+				}
+				break
+			case 'stone':
+				this.noiseSweep(ctx, out, t, 1.9)
+				this.tone(ctx, out, { freq: 46, type: 'sine', gain: 0.3, attack: 0.15, decay: 1.8, t })
+				break
+			case 'gears':
+				for (let i = 0; i < 14; i++) {
+					this.noiseBurst(ctx, out, { freq: 2600, q: 6, gain: 0.1, decay: 0.04, t: t + i * 0.085 })
+				}
+				this.tone(ctx, out, { freq: 82, type: 'triangle', gain: 0.12, attack: 0.05, decay: 1.3, t })
+				break
+			case 'pickup':
+				this.bell(ctx, out, 1318.5, t, 0.05)
+				this.bell(ctx, out, 1760, t + 0.09, 0.04)
 				break
 		}
 	}

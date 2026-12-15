@@ -20,20 +20,36 @@ describe('parseSave', () => {
 		expect(parseSave(JSON.stringify({ version: 99 }))).toBeNull()
 	})
 
+	it('migrates version 1 saves', () => {
+		const save = parseSave(
+			JSON.stringify({ version: 1, solved: ['astrolabe'], rooms: {}, muted: false }),
+		)
+		expect(save?.solved).toEqual(['astrolabe'])
+		expect(save?.inventory).toEqual([])
+		expect(save?.journal).toEqual([])
+		expect(save?.flags).toEqual({})
+	})
+
 	it('drops unknown rooms and invalid puzzle states', () => {
 		const save = parseSave(
 			JSON.stringify({
-				version: 1,
+				version: 2,
 				solved: ['astrolabe', 'kitchen', 'astrolabe'],
 				rooms: { gallery: [0, 1, 1], orrery: ['x'], attic: [1] },
+				flags: { astrolabe: ['lid-open', 3, 'lid-open'], attic: ['x'] },
+				inventory: ['gear', 7, 'gear'],
+				journal: 'letter',
 				muted: true,
 			}),
 		)
 
 		expect(save).toEqual({
-			version: 1,
+			version: 2,
 			solved: ['astrolabe'],
-			rooms: { gallery: [0, 1, 1] },
+			rooms: { gallery: [0, 1, 1], attic: [1] },
+			flags: { astrolabe: ['lid-open'] },
+			inventory: ['gear'],
+			journal: [],
 			muted: true,
 			finished: false,
 		})
@@ -73,6 +89,24 @@ describe('GameState', () => {
 
 		expect(state.hasProgress).toBe(false)
 		expect(state.muted).toBe(true)
+	})
+
+	it('tracks flags, items and journal pages', () => {
+		const storage = createMemoryStorage()
+		const state = new GameState(storage)
+		state.setFlag('astrolabe', 'amphora-broken')
+		state.addItem('kronos-gear')
+		expect(state.addPage('letter')).toBe(true)
+		expect(state.addPage('letter')).toBe(false)
+
+		const restored = new GameState(storage)
+		expect(restored.hasFlag('astrolabe', 'amphora-broken')).toBe(true)
+		expect(restored.hasFlag('gallery', 'amphora-broken')).toBe(false)
+		expect(restored.hasItem('kronos-gear')).toBe(true)
+		expect(restored.journal).toEqual(['letter'])
+
+		restored.removeItem('kronos-gear')
+		expect(restored.inventory).toEqual([])
 	})
 
 	it('works without storage', () => {

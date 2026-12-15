@@ -21,7 +21,11 @@ export class GameState {
 	}
 
 	get hasProgress(): boolean {
-		return this.data.solved.length > 0 || Object.keys(this.data.rooms).length > 0
+		return (
+			this.data.solved.length > 0 ||
+			this.data.journal.length > 0 ||
+			Object.keys(this.data.rooms).length > 0
+		)
 	}
 
 	get allSolved(): boolean {
@@ -62,13 +66,59 @@ export class GameState {
 		this.persist()
 	}
 
-	getRoomState(id: RoomId): readonly number[] | undefined {
+	/** Puzzle state by key; rooms with several puzzles use keys like "orrery-mosaic". */
+	getRoomState(id: string): readonly number[] | undefined {
 		return this.data.rooms[id]
 	}
 
-	setRoomState(id: RoomId, state: readonly number[]): void {
+	setRoomState(id: string, state: readonly number[]): void {
 		this.data.rooms[id] = [...state]
 		this.persist()
+	}
+
+	hasFlag(room: RoomId, flag: string): boolean {
+		return this.data.flags[room]?.includes(flag) ?? false
+	}
+
+	setFlag(room: RoomId, flag: string): void {
+		if (this.hasFlag(room, flag)) return
+		this.data.flags[room] = [...(this.data.flags[room] ?? []), flag]
+		this.persist()
+	}
+
+	get inventory(): readonly string[] {
+		return this.data.inventory
+	}
+
+	hasItem(id: string): boolean {
+		return this.data.inventory.includes(id)
+	}
+
+	addItem(id: string): void {
+		if (this.hasItem(id)) return
+		this.data.inventory.push(id)
+		this.persist()
+	}
+
+	removeItem(id: string): void {
+		this.data.inventory = this.data.inventory.filter(item => item !== id)
+		this.persist()
+	}
+
+	get journal(): readonly string[] {
+		return this.data.journal
+	}
+
+	hasPage(id: string): boolean {
+		return this.data.journal.includes(id)
+	}
+
+	/** Returns true when the page is new. */
+	addPage(id: string): boolean {
+		if (this.hasPage(id)) return false
+		this.data.journal.push(id)
+		this.persist()
+		return true
 	}
 
 	/** Starts a new journey but keeps the player's sound preference. */

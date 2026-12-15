@@ -11,6 +11,9 @@ export interface MirrorOptions {
 	audio: AudioEngine
 	tweens: Tweener
 	onToggle: () => void
+	/** An empty turntable: clicks go to `onEmptyClick` until a mirror is mounted. */
+	mounted?: boolean
+	onEmptyClick?: () => void
 }
 
 const SLASH_ANGLE = -Math.PI / 4
@@ -21,6 +24,7 @@ export class Mirror extends Container {
 	private readonly ring = new Graphics()
 	private turns: number
 	private enabledValue = true
+	private mountedValue: boolean
 
 	constructor(private readonly options: MirrorOptions) {
 		super()
@@ -58,6 +62,8 @@ export class Mirror extends Container {
 		this.turns = options.orientation
 		this.plate.rotation = SLASH_ANGLE + (this.turns * Math.PI) / 2
 
+		this.mountedValue = options.mounted ?? true
+		this.plate.visible = this.mountedValue
 		this.addChild(turntable, this.ring, this.plate)
 
 		this.eventMode = 'static'
@@ -78,8 +84,30 @@ export class Mirror extends Container {
 		if (!value) this.ring.alpha = 0
 	}
 
+	get mounted(): boolean {
+		return this.mountedValue
+	}
+
+	/** Seats a mirror on the empty turntable, dropping it in with a small bounce. */
+	async mount(): Promise<void> {
+		this.mountedValue = true
+		this.plate.visible = true
+		this.plate.alpha = 0
+		this.plate.scale.set(1.8)
+		const { tweens, audio } = this.options
+		audio.play('mirror')
+		await Promise.all([
+			tweens.to(this.plate, { alpha: 1 }, { duration: 250 }),
+			tweens.to(this.plate.scale, { x: 1, y: 1 }, { duration: 500, ease: easeOutBack }),
+		])
+	}
+
 	private toggle(): void {
 		if (!this.enabledValue) return
+		if (!this.mountedValue) {
+			this.options.onEmptyClick?.()
+			return
+		}
 		this.turns++
 		const { tweens, audio, onToggle } = this.options
 		tweens.killTweensOf(this.plate)

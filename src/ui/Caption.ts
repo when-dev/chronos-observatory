@@ -4,7 +4,7 @@ import { easeOutCubic } from '../core/easing'
 import type { Tweener } from '../core/Tweener'
 import { createText } from './text'
 
-const MAX_WIDTH = 1180
+const MAX_WIDTH = 1060
 const PADDING_X = 56
 const PADDING_Y = 28
 

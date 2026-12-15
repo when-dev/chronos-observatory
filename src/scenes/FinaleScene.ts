@@ -40,6 +40,7 @@ export class FinaleScene implements Scene {
 
 	constructor(private readonly context: GameContext) {
 		context.state.markFinished()
+		context.state.addPage('last-page')
 		context.audio.play('solved')
 
 		const vignette = new Sprite(getVignetteTexture())
@@ -58,15 +59,24 @@ export class FinaleScene implements Scene {
 
 		const heading = createText('THE SKY REMEMBERS', 'heading', { fontSize: 56, letterSpacing: 14 })
 		heading.anchor.set(0.5)
-		heading.position.set(DESIGN_WIDTH / 2, 680)
+		heading.position.set(DESIGN_WIDTH / 2, 668)
 
 		const body = createText(
-			'Light runs once more through astrolabe, mirror and orrery into the Great Telescope.\nThe Observatory of Chronos reads the heavens again, and the heavens, at last, read back.',
+			'The Sphaira shows the sky exactly as it was on the night it was made.\n' +
+				'Somewhere beneath it, Lucia Varenna is asking an old man what he is drawing.',
 			'body',
 			{ align: 'center', fontSize: 30 },
 		)
 		body.anchor.set(0.5, 0)
-		body.position.set(DESIGN_WIDTH / 2, 730)
+		body.position.set(DESIGN_WIDTH / 2, 718)
+
+		const note = createText('Her last page has been added to your journal.', 'italic', {
+			fontSize: 24,
+			fill: PALETTE.goldLight,
+		})
+		note.anchor.set(0.5, 0)
+		note.alpha = 0.85
+		note.position.set(DESIGN_WIDTH / 2, 830)
 
 		const toAtrium = new Button({
 			label: 'RETURN TO THE ATRIUM',
@@ -75,7 +85,7 @@ export class FinaleScene implements Scene {
 			height: 64,
 			onClick: () => context.goTo('atrium'),
 		})
-		toAtrium.position.set(DESIGN_WIDTH / 2 - 220, 900)
+		toAtrium.position.set(DESIGN_WIDTH / 2 - 220, 944)
 		const toTitle = new Button({
 			label: 'TITLE',
 			audio: context.audio,
@@ -83,7 +93,7 @@ export class FinaleScene implements Scene {
 			height: 64,
 			onClick: () => context.goTo('title'),
 		})
-		toTitle.position.set(DESIGN_WIDTH / 2 + 200, 900)
+		toTitle.position.set(DESIGN_WIDTH / 2 + 200, 944)
 
 		const credits = createText(
 			'CHRONOS — The Lost Observatory  ·  built with PixiJS 8 and TypeScript',
@@ -94,10 +104,10 @@ export class FinaleScene implements Scene {
 		)
 		credits.anchor.set(0.5)
 		credits.alpha = 0.5
-		credits.position.set(DESIGN_WIDTH / 2, 1040)
+		credits.position.set(DESIGN_WIDTH / 2, 1046)
 
 		const text = new Container()
-		text.addChild(heading, body, toAtrium, toTitle, credits)
+		text.addChild(heading, body, note, toAtrium, toTitle, credits)
 		text.alpha = 0
 
 		this.view.addChild(
@@ -161,11 +171,12 @@ export class FinaleScene implements Scene {
 					})
 				},
 			})
-			this.context.audio.play('chime')
+			this.context.audio.play('star')
 		}
 
-		// Dim the beam so it does not cut through the closing text
-		void this.tweens.to(this.beam, { alpha: 0.25 }, { duration: 1200 })
+		// The beam has done its work; fade it so it never cuts through the closing text
+		await this.tweens.to(this.beam, { alpha: 0 }, { duration: 900 })
+		this.beam.visible = false
 		await this.tweens.to(text, { alpha: 1 }, { duration: 1200, ease: easeOutCubic })
 	}
 

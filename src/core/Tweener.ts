@@ -76,7 +76,14 @@ export class Tweener {
 
 		const finished: ActiveTween[] = []
 
+		const dropped: ActiveTween[] = []
+
 		for (const tween of this.tweens) {
+			// Safety net: a display object destroyed mid-tween must never be written to
+			if ((tween.target as { destroyed?: boolean }).destroyed) {
+				dropped.push(tween)
+				continue
+			}
 			if (tween.delay > 0) {
 				tween.delay -= deltaMS
 				if (tween.delay > 0) continue
@@ -105,6 +112,7 @@ export class Tweener {
 			if (progress >= 1) finished.push(tween)
 		}
 
+		if (dropped.length > 0) this.tweens = this.tweens.filter(tween => !dropped.includes(tween))
 		if (finished.length === 0) return
 
 		this.tweens = this.tweens.filter(tween => !finished.includes(tween))
