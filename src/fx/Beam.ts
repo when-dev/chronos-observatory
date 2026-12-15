@@ -37,6 +37,7 @@ export class Beam extends Container {
 
 		this.impact = createGlow(color, 60, 0.9)
 		this.impactBaseScale = this.impact.scale.x
+		this.impact.visible = false
 		this.addChild(this.halo, this.core, this.impact)
 
 		for (let i = 0; i < PULSE_COUNT; i++) {
