@@ -88,7 +88,9 @@ export class Game implements GameContext {
 	}
 
 	private readonly handleKeyDown = (event: KeyboardEvent): void => {
-		if (event.key === 'm' || event.key === 'M') this.toggleMute()
+		// `code` is the physical key, so M works on any keyboard layout (on a Russian
+		// layout `key` is 'ь'); auto-repeat from a held key must not toggle again and again
+		if (event.code === 'KeyM' && !event.repeat) this.toggleMute()
 
 		// Escape leaves a puzzle room the same way the ATRIUM button does
 		const current = this.scenes.currentId
