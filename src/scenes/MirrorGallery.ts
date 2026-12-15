@@ -447,7 +447,16 @@ export class MirrorGallery extends RoomScene {
 		this.dials[index] = value
 		const dialWindow = this.dialFaces[index]
 		if (!dialWindow) return
-		const previous = dialWindow.children[0]
+		// Fast clicks can leave symbols mid-roll: only the newest one may roll out,
+		// everything older is removed at once so faces never pile up
+		const existing = [...dialWindow.children]
+		const previous = existing.pop()
+		for (const old of existing) {
+			this.tweens.killTweensOf(old)
+			old.destroy()
+		}
+		if (previous) this.tweens.killTweensOf(previous)
+
 		const symbol = drawSymbol(new Graphics(), SYMBOLS[value], 84, PALETTE.goldLight)
 		dialWindow.addChild(symbol)
 
