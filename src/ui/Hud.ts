@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js'
+import { Container, Graphics } from 'pixi.js'
 import { DESIGN_WIDTH, PALETTE } from '../config'
 import type { GameContext } from '../core/GameContext'
 import { Button } from './Button'
@@ -8,12 +8,15 @@ export interface HudOptions {
 	title: string
 	objective: string
 	onHint: () => void
+	onJournal: () => void
 }
 
 /** Room header (title + objective) and the top-right control buttons. */
 export class Hud extends Container {
 	private readonly soundButton: Button
+	private readonly journalButton: Button
 	private shownMuted: boolean
+	private shownPages: number
 
 	constructor(
 		private readonly context: GameContext,
@@ -21,56 +24,70 @@ export class Hud extends Container {
 	) {
 		super()
 
-		const title = createText(options.title.toUpperCase(), 'heading')
-		title.position.set(72, 52)
+		// A dark strip over the coffered ceiling keeps the header readable on any room
+		const strip = new Graphics()
+			.rect(0, 0, DESIGN_WIDTH, 104)
+			.fill({ color: PALETTE.night, alpha: 0.82 })
+			.moveTo(0, 104)
+			.lineTo(DESIGN_WIDTH, 104)
+			.stroke({ width: 2, color: PALETTE.bronze, alpha: 0.7 })
 
-		const objective = createText(options.objective, 'italic', {
-			fill: PALETTE.ivory,
-			fontSize: 27,
-		})
-		objective.alpha = 0.85
-		objective.position.set(74, 108)
+		const title = createText(options.title.toUpperCase(), 'heading', { fontSize: 32 })
+		title.position.set(48, 14)
 
-		const buttonY = 78
-		const hint = new Button({
-			label: 'HINT',
-			audio: context.audio,
-			width: 150,
-			height: 54,
-			fontSize: 18,
-			onClick: options.onHint,
+		const objective = createText(options.objective, 'italic', { fontSize: 24 })
+		objective.alpha = 0.9
+		objective.position.set(50, 60)
+
+		const buttonY = 52
+		const small = { audio: context.audio, height: 54, fontSize: 18 }
+
+		const hint = new Button({ ...small, label: 'HINT', width: 130, onClick: options.onHint })
+		hint.position.set(DESIGN_WIDTH - 650, buttonY)
+
+		this.shownPages = context.state.journal.length
+		this.journalButton = new Button({
+			...small,
+			label: this.journalLabel(),
+			width: 200,
+			onClick: options.onJournal,
 		})
-		hint.position.set(DESIGN_WIDTH - 470, buttonY)
+		this.journalButton.position.set(DESIGN_WIDTH - 475, buttonY)
 
 		this.shownMuted = context.audio.muted
 		this.soundButton = new Button({
+			...small,
 			label: this.soundLabel(),
-			audio: context.audio,
 			width: 170,
-			height: 54,
-			fontSize: 18,
 			onClick: () => context.toggleMute(),
 		})
-		this.soundButton.position.set(DESIGN_WIDTH - 300, buttonY)
+		this.soundButton.position.set(DESIGN_WIDTH - 280, buttonY)
 
 		const back = new Button({
+			...small,
 			label: 'ATRIUM',
-			audio: context.audio,
 			width: 150,
-			height: 54,
-			fontSize: 18,
 			onClick: () => context.goTo('atrium'),
 		})
-		back.position.set(DESIGN_WIDTH - 130, buttonY)
+		back.position.set(DESIGN_WIDTH - 110, buttonY)
 
-		this.addChild(title, objective, hint, this.soundButton, back)
+		this.addChild(strip, title, objective, hint, this.journalButton, this.soundButton, back)
 	}
 
-	/** Mute can also change from the keyboard, so the label is synced every frame. */
+	/** Mute and journal size can change from elsewhere, so the labels are synced every frame. */
 	update(): void {
-		if (this.shownMuted === this.context.audio.muted) return
-		this.shownMuted = this.context.audio.muted
-		this.soundButton.label = this.soundLabel()
+		if (this.shownMuted !== this.context.audio.muted) {
+			this.shownMuted = this.context.audio.muted
+			this.soundButton.label = this.soundLabel()
+		}
+		if (this.shownPages !== this.context.state.journal.length) {
+			this.shownPages = this.context.state.journal.length
+			this.journalButton.label = this.journalLabel()
+		}
+	}
+
+	private journalLabel(): string {
+		return `JOURNAL · ${this.context.state.journal.length}`
 	}
 
 	private soundLabel(): string {

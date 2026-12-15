@@ -9,6 +9,11 @@ export type SfxName =
 	| 'solved'
 	| 'door'
 	| 'whoosh'
+	| 'page'
+	| 'shatter'
+	| 'stone'
+	| 'gears'
+	| 'pickup'
 
 const MASTER_VOLUME = 0.7
 const AMBIENT_VOLUME = 0.05
@@ -158,6 +163,45 @@ export class AudioEngine {
 				break
 			case 'whoosh':
 				this.noiseSweep(ctx, out, t, 0.6)
+				break
+			case 'page':
+				this.noiseBurst(ctx, out, { freq: 3200, q: 0.7, gain: 0.09, decay: 0.16, t })
+				this.noiseBurst(ctx, out, { freq: 2200, q: 0.8, gain: 0.06, decay: 0.12, t: t + 0.09 })
+				break
+			case 'shatter':
+				this.noiseBurst(ctx, out, { freq: 1800, q: 0.9, gain: 0.35, decay: 0.35, t })
+				this.tone(ctx, out, {
+					freq: 140,
+					type: 'triangle',
+					gain: 0.25,
+					attack: 0.002,
+					decay: 0.25,
+					t,
+				})
+				for (let i = 0; i < 7; i++) {
+					const at = t + 0.12 + Math.random() * 0.7
+					this.noiseBurst(ctx, out, {
+						freq: 2500 + Math.random() * 2500,
+						q: 8,
+						gain: 0.08,
+						decay: 0.05,
+						t: at,
+					})
+				}
+				break
+			case 'stone':
+				this.noiseSweep(ctx, out, t, 1.9)
+				this.tone(ctx, out, { freq: 46, type: 'sine', gain: 0.3, attack: 0.15, decay: 1.8, t })
+				break
+			case 'gears':
+				for (let i = 0; i < 14; i++) {
+					this.noiseBurst(ctx, out, { freq: 2600, q: 6, gain: 0.1, decay: 0.04, t: t + i * 0.085 })
+				}
+				this.tone(ctx, out, { freq: 82, type: 'triangle', gain: 0.12, attack: 0.05, decay: 1.3, t })
+				break
+			case 'pickup':
+				this.bell(ctx, out, 1318.5, t, 0.05)
+				this.bell(ctx, out, 1760, t + 0.09, 0.04)
 				break
 		}
 	}
