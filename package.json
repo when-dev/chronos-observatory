@@ -1,19 +1,25 @@
 {
-  "name": "chronos-observatory",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc"
-  },
-  "dependencies": {
-    "pixi.js": "^8.23.0"
-  },
-  "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^8.4.4"
-  }
+	"name": "chronos-observatory",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build",
+		"preview": "vite preview",
+		"typecheck": "tsc",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
+	},
+	"dependencies": {
+		"pixi.js": "^8.23.0"
+	},
+	"devDependencies": {
+		"prettier": "^3.10.3",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2"
+	}
 }

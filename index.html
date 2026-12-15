@@ -1,15 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>CHRONOS - The Lost Observatory</title>
-	<style>
-		html, body { margin: 0; padding: 0; overflow: hidden; background: #0b1a24; }
-		canvas { display: block; }
-	</style>
-</head>
-<body>
-	<script type="module" src="/src/main.ts"></script>
-</body>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta
+			name="description"
+			content="CHRONOS — The Lost Observatory: a 2D puzzle adventure in a Renaissance observatory, built with PixiJS 8."
+		/>
+		<meta name="theme-color" content="#050c14" />
+		<title>CHRONOS — The Lost Observatory</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap"
+		/>
+		<style>
+			html,
+			body {
+				margin: 0;
+				padding: 0;
+				overflow: hidden;
+				background: #050c14;
+				color: #f3ead6;
+				font-family: 'Cormorant Garamond', Georgia, serif;
+			}
+			canvas {
+				display: block;
+				touch-action: none;
+			}
+			#loading,
+			.fatal {
+				position: fixed;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				margin: 0;
+				padding: 24px;
+				text-align: center;
+				font-size: 24px;
+				letter-spacing: 0.3em;
+				color: #c9a24a;
+			}
+			.fatal {
+				letter-spacing: normal;
+				color: #ff7a62;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="loading">CHRONOS</div>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
 </html>
