@@ -1,23 +1,25 @@
 # CHRONOS — The Lost Observatory
 
-A 2D puzzle adventure set in a forgotten Renaissance observatory where brass clockwork meets living light. Restore three chambers, route their energy into the Great Telescope, and let the observatory read the sky again.
+**▶ Play: [chronos-observatory.pages.dev](https://chronos-observatory.pages.dev/)**
+
+A 2D puzzle adventure in a Greek sanctuary beneath a Renaissance villa. Syracuse, 1589: the astronomer Lucia Varenna has vanished after restoring an ancient bronze engine, the Sphaira. Follow her journal through three sealed chambers and find out where she went.
 
 Built with **PixiJS 8**, **TypeScript** and **Vite**. All art is drawn procedurally with PixiJS Graphics, and all sound is synthesised with the Web Audio API, so the game ships no image or audio files.
 
 ## Gameplay
 
-| Chamber            | Mechanic                                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| **Astrolabe Hall** | Three geared rings. Turning one drives its neighbours. Align every aperture so the core's light reaches the lens. |
-| **Mirror Gallery** | Rotate mirrors to guide a beam through two resonance crystals into the floor lens.                                |
-| **Orrery Dome**    | Levers move several planets at once. Align all worlds beneath the telescope. Rewind undoes a pull.                |
+| Chamber                 | What the player does                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Hall of the Sphaira** | Find the drive wheel in a wine amphora, fit it to the gear train, open the bronze iris, align three geared rings, open the carved relief.  |
+| **Mirror Gallery**      | Read a painted pinax, open a dial-locked pyxis, light a taper at the brazier and then the lamp, drain the fountain for the missing mirror. |
+| **Orrery Dome**         | Trace a constellation remembered from the first chamber, solve a sliding sun mosaic, then align three planets with coupled levers.         |
 
-The **Atrium** connects the chambers. Each one unlocks after the previous chamber is restored, and progress is saved automatically.
+The **Atrium** connects the chambers, which unlock one after another. Journal pages, an inventory and contextual hints carry the story; progress is saved automatically.
 
 ### Controls
 
 - **Drag** a ring to turn it, or **click** it to advance one notch
-- **Click** mirrors, levers, doors and glowing objects
+- **Click** objects to examine or use them; select an inventory item, then click where to use it
 - **M** toggles sound, **Esc** returns to the Atrium
 - **Hint** in each chamber gives progressively stronger hints
 
