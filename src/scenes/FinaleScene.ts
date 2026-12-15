@@ -40,6 +40,7 @@ export class FinaleScene implements Scene {
 
 	constructor(private readonly context: GameContext) {
 		context.state.markFinished()
+		context.state.addPage('last-page')
 		context.audio.play('solved')
 
 		const vignette = new Sprite(getVignetteTexture())
@@ -61,7 +62,9 @@ export class FinaleScene implements Scene {
 		heading.position.set(DESIGN_WIDTH / 2, 680)
 
 		const body = createText(
-			'Light runs once more through astrolabe, mirror and orrery into the Great Telescope.\nThe Observatory of Chronos reads the heavens again, and the heavens, at last, read back.',
+			'The Sphaira shows the sky exactly as it was on the night it was made.\n' +
+				'Somewhere beneath it, Lucia Varenna is asking an old man what he is drawing.\n\n' +
+				'Her last page has been added to your journal.',
 			'body',
 			{ align: 'center', fontSize: 30 },
 		)

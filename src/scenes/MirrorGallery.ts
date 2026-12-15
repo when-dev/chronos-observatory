@@ -49,6 +49,7 @@ export class MirrorGallery extends RoomScene {
 			objective: 'Guide the light through both resonance crystals into the floor lens.',
 			accent: PALETTE.azure,
 			seed: 23,
+			rewardPage: 'mirrors',
 			continueAt: { x: 1290, y: 872 },
 			intro:
 				'Polished mirrors stand on brass turntables. Turn them to carry the light through both resonance crystals and down into the lens set in the floor.',

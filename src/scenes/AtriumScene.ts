@@ -13,6 +13,7 @@ import { SparkBurst } from '../fx/SparkBurst'
 import { createGlow, getVignetteTexture } from '../fx/textures'
 import { Button } from '../ui/Button'
 import { Caption } from '../ui/Caption'
+import { JournalOverlay } from '../ui/JournalOverlay'
 import { createText } from '../ui/text'
 import type { Scene } from './Scene'
 
@@ -25,7 +26,13 @@ interface DoorInfo {
 }
 
 const DOORS: DoorInfo[] = [
-	{ id: 'astrolabe', name: 'Astrolabe Hall', accent: PALETTE.turquoise, x: 660, lockedText: '' },
+	{
+		id: 'astrolabe',
+		name: 'The Sphaira',
+		accent: PALETTE.turquoise,
+		x: 660,
+		lockedText: '',
+	},
 	{
 		id: 'gallery',
 		name: 'Mirror Gallery',
@@ -45,7 +52,7 @@ const DOORS: DoorInfo[] = [
 ]
 
 const DOOR_HALF_WIDTH = 120
-const ROSE = { x: DESIGN_WIDTH / 2, y: 215, radius: 95 }
+const ROSE = { x: DESIGN_WIDTH / 2, y: 272, radius: 78 }
 const DOOR_SPRING_Y = 520
 
 interface DoorView {
@@ -62,6 +69,7 @@ export class AtriumScene implements Scene {
 	private readonly dust: DustMotes
 	private readonly fx = new SparkBurst()
 	private readonly caption: Caption
+	private readonly journal: JournalOverlay
 	private readonly doors: DoorView[] = []
 	private readonly gears: Graphics[] = []
 	private readonly inspectable: Inspectable
@@ -74,6 +82,7 @@ export class AtriumScene implements Scene {
 		const { state } = context
 		this.dust = new DustMotes(40, { x: 0, y: 120, width: DESIGN_WIDTH, height: 900 }, PALETTE.amber)
 		this.caption = new Caption(this.tweens, 995)
+		this.journal = new JournalOverlay(context, this.tweens)
 
 		const stage = new Container()
 		stage.addChild(this.createRoseWindow())
@@ -93,7 +102,7 @@ export class AtriumScene implements Scene {
 			audio: context.audio,
 			onInspect: () =>
 				this.caption.show(
-					'The Observatory of Chronos, raised in 1612 by the Order of the Hourglass. Three chambers feed the Great Telescope: the Astrolabe, the Mirrors and the Orrery. Restore them, and the sky will be read once more.',
+					'Villa Varenna, raised in 1571 upon the ruins of a sanctuary of Chronos. Three chambers below feed light to the Great Telescope: the Sphaira, the Mirrors and the Orrery. Lucia Varenna restored them all, and then she vanished.',
 					0,
 				),
 		})
@@ -101,18 +110,24 @@ export class AtriumScene implements Scene {
 		stage.addChild(this.inspectable)
 
 		const ui = new Container()
-		const title = createText('THE ATRIUM', 'heading')
-		title.position.set(72, 52)
+		const strip = new Graphics()
+			.rect(0, 0, DESIGN_WIDTH, 104)
+			.fill({ color: PALETTE.night, alpha: 0.82 })
+			.moveTo(0, 104)
+			.lineTo(DESIGN_WIDTH, 104)
+			.stroke({ width: 2, color: PALETTE.bronze, alpha: 0.7 })
+		const title = createText('THE ATRIUM', 'heading', { fontSize: 32 })
+		title.position.set(48, 14)
 		const solvedCount = DOORS.filter(door => state.isSolved(door.id)).length
 		const objective = createText(
 			state.allSolved
 				? 'Every chamber is restored. The Great Telescope awaits.'
 				: `Chambers restored: ${solvedCount} of ${DOORS.length}. Choose a door.`,
 			'italic',
-			{ fontSize: 27 },
+			{ fontSize: 24 },
 		)
-		objective.alpha = 0.85
-		objective.position.set(74, 108)
+		objective.alpha = 0.9
+		objective.position.set(50, 60)
 
 		this.shownMuted = context.audio.muted
 		this.soundButton = new Button({
@@ -123,7 +138,7 @@ export class AtriumScene implements Scene {
 			fontSize: 18,
 			onClick: () => context.toggleMute(),
 		})
-		this.soundButton.position.set(DESIGN_WIDTH - 300, 78)
+		this.soundButton.position.set(DESIGN_WIDTH - 280, 52)
 		const menu = new Button({
 			label: 'TITLE',
 			audio: context.audio,
@@ -132,8 +147,17 @@ export class AtriumScene implements Scene {
 			fontSize: 18,
 			onClick: () => context.goTo('title'),
 		})
-		menu.position.set(DESIGN_WIDTH - 130, 78)
-		ui.addChild(title, objective, this.soundButton, menu)
+		menu.position.set(DESIGN_WIDTH - 110, 52)
+		const journalButton = new Button({
+			label: 'JOURNAL',
+			audio: context.audio,
+			width: 180,
+			height: 54,
+			fontSize: 18,
+			onClick: () => this.journal.open(),
+		})
+		journalButton.position.set(DESIGN_WIDTH - 465, 52)
+		ui.addChild(strip, title, objective, journalButton, this.soundButton, menu)
 
 		if (state.allSolved) {
 			const ascend = new Button({
@@ -146,7 +170,7 @@ export class AtriumScene implements Scene {
 			ascend.position.set(DESIGN_WIDTH / 2, 990)
 			ui.addChild(ascend)
 		}
-		ui.addChild(this.caption)
+		ui.addChild(this.caption, this.journal)
 
 		const vignette = new Sprite(getVignetteTexture())
 		vignette.width = DESIGN_WIDTH
@@ -154,11 +178,16 @@ export class AtriumScene implements Scene {
 
 		this.view.addChild(this.backdrop, stage, this.fx, this.dust, vignette, ui)
 
-		if (!state.hasProgress) {
-			this.caption.show(
-				'You stand in the forgotten Atrium of the Observatory. Three chambers once fed light to the Great Telescope. Begin with the Astrolabe Hall.',
-				9000,
-			)
+		// The journey begins with Lucia's letter
+		if (!state.hasPage('letter')) {
+			void this.tweens.wait(900).then(() => {
+				state.addPage('letter')
+				this.journal.open('letter')
+				this.caption.show(
+					'Lucia’s letter has been added to your journal. Begin with the Hall of the Sphaira.',
+					8000,
+				)
+			})
 		}
 	}
 
@@ -377,10 +406,10 @@ export class AtriumScene implements Scene {
 
 		// Clockwork visible through the masonry: the atrium's heartbeat
 		for (const [x, y, r, teeth] of [
-			[cx - 200, 205, 52, 14],
-			[cx - 128, 262, 30, 10],
-			[cx + 200, 205, 52, 14],
-			[cx + 128, 262, 30, 10],
+			[cx - 180, 262, 50, 14],
+			[cx - 112, 318, 28, 10],
+			[cx + 180, 262, 50, 14],
+			[cx + 112, 318, 28, 10],
 		]) {
 			const gear = createGear(r, teeth)
 			gear.position.set(x, y)

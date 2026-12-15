@@ -43,6 +43,7 @@ export class OrreryDome extends RoomScene {
 			objective: 'Bring every world into line beneath the great telescope.',
 			accent: PALETTE.amber,
 			seed: 37,
+			rewardPage: 'alignment',
 			continueAt: { x: 1600, y: 760 },
 			intro:
 				'An orrery of brass worlds circles a captive sun. Pull the floor levers to move the planets, and align all three beneath the telescope to reopen the dome.',
