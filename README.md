@@ -1,5 +1,7 @@
 # CHRONOS — The Lost Observatory
 
+[![CHRONOS — The Lost Observatory](docs/preview.png)](https://chronos-observatory.pages.dev/)
+
 **▶ Play: [chronos-observatory.pages.dev](https://chronos-observatory.pages.dev/)**
 
 A 2D puzzle adventure in a Greek sanctuary beneath a Renaissance villa. Syracuse, 1589: the astronomer Lucia Varenna has vanished after restoring an ancient bronze engine, the Sphaira. Follow her journal through three sealed chambers and find out where she went.
