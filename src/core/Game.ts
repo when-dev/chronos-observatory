@@ -4,7 +4,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH, PALETTE } from '../config'
 import { sceneFactories } from '../scenes'
 import type { GameContext, SceneId } from './GameContext'
 import { GameState } from './GameState'
-import { getBrowserStorage } from './SaveSystem'
+import { ROOM_IDS, getBrowserStorage } from './SaveSystem'
 import { SceneManager } from './SceneManager'
 
 /** Uniformly scales the design-space world to fit the screen (letterboxing). */
@@ -41,6 +41,7 @@ export class Game implements GameContext {
 		// Capture phase runs before PixiJS handles the same click, so the very first button sound is audible
 		window.addEventListener('pointerdown', this.handleFirstGesture, { once: true, capture: true })
 		window.addEventListener('keydown', this.handleKeyDown)
+		document.addEventListener('visibilitychange', this.handleVisibility)
 	}
 
 	static async create(): Promise<Game> {
@@ -88,5 +89,15 @@ export class Game implements GameContext {
 
 	private readonly handleKeyDown = (event: KeyboardEvent): void => {
 		if (event.key === 'm' || event.key === 'M') this.toggleMute()
+
+		// Escape leaves a puzzle room the same way the ATRIUM button does
+		const current = this.scenes.currentId
+		if (event.key === 'Escape' && current && (ROOM_IDS as readonly string[]).includes(current)) {
+			this.goTo('atrium')
+		}
+	}
+
+	private readonly handleVisibility = (): void => {
+		this.audio.setSuspended(document.visibilityState === 'hidden')
 	}
 }

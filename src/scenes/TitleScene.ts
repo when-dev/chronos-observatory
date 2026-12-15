@@ -71,7 +71,7 @@ export class TitleScene implements Scene {
 		})
 
 		const footer = createText(
-			'Drag and click the mechanisms  ·  press M to toggle sound',
+			'Drag and click the mechanisms  ·  M toggles sound  ·  Esc returns to the Atrium',
 			'italic',
 			{
 				fontSize: 22,

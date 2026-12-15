@@ -57,6 +57,13 @@ export class AudioEngine {
 		this.startAmbient()
 	}
 
+	/** Silences the drone while the tab is hidden; browsers keep audio running otherwise. */
+	setSuspended(suspended: boolean): void {
+		if (!this.context) return
+		if (suspended) void this.context.suspend()
+		else void this.context.resume()
+	}
+
 	play(name: SfxName): void {
 		const ctx = this.context
 		const out = this.master

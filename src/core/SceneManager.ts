@@ -16,6 +16,7 @@ const FADE_IN_MS = 650
  */
 export class SceneManager {
 	private current: Scene | null = null
+	private currentIdValue: SceneId | null = null
 	private transitioning = false
 	private readonly tweens = new Tweener()
 	private readonly overlay = new Sprite(Texture.WHITE)
@@ -30,6 +31,10 @@ export class SceneManager {
 		this.overlay.alpha = 0
 		this.overlay.eventMode = 'none'
 		overlayLayer.addChild(this.overlay)
+	}
+
+	get currentId(): SceneId | null {
+		return this.currentIdValue
 	}
 
 	resize(width: number, height: number): void {
@@ -56,6 +61,7 @@ export class SceneManager {
 		}
 
 		this.current = this.factories[id](this.context)
+		this.currentIdValue = id
 		this.layer.addChild(this.current.view)
 
 		await this.tweens.to(this.overlay, { alpha: 0 }, { duration: FADE_IN_MS, ease: easeInOutSine })
