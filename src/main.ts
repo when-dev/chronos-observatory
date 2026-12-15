@@ -1,5 +1,6 @@
-import { Application, Container, Graphics } from 'pixi.js'
+import { Application, Container, type Ticker } from 'pixi.js'
 import { DESIGN_WIDTH, DESIGN_HEIGHT } from './config'
+import { AstrolabeHall } from './scenes/AstrolabeHall'
 
 function fitToScreen(
 	world: Container,
@@ -35,29 +36,18 @@ async function bootstrap(): Promise<void> {
 	const world = new Container()
 	app.stage.addChild(world)
 
-	const designArea = new Graphics()
-		.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT)
-		.fill(0x0b1a24)
-		.stroke({ width: 4, color: 0x2a5a6a })
-	world.addChild(designArea)
-
-	const ring = new Graphics()
-		.circle(0, 0, 300)
-		.stroke({ width: 8, color: 0xc9a24a })
-		.circle(0, -300, 18)
-		.fill(0x3df0c9)
-
-	ring.position.set(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2)
-	world.addChild(ring)
+	const scene = new AstrolabeHall()
+	world.addChild(scene.view)
 
 	fitToScreen(world, app.screen.width, app.screen.height)
 	app.renderer.on('resize', (width, height) => {
 		fitToScreen(world, width, height)
 	})
 
-	app.ticker.add(ticker => {
-		ring.rotation += 0.02 * ticker.deltaTime
-	})
+	const onTick = (ticker: Ticker): void => {
+		scene.update(ticker)
+	}
+	app.ticker.add(onTick)
 }
 
 bootstrap().catch((err: unknown) => {
