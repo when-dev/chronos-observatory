@@ -70,4 +70,4 @@ Key decisions:
 
 ## License
 
-All rights reserved.
+[MIT](LICENSE) © 2026 Yehor Hukov
