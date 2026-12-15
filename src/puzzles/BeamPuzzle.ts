@@ -72,7 +72,15 @@ function reflect(direction: Direction, mirror: '/' | '\\'): Direction {
 		: { dx: direction.dy, dy: direction.dx }
 }
 
-export function traceBeam(level: BeamLevel, orientations: readonly number[]): BeamTrace {
+/**
+ * Follows the light from the emitter. `absent` lists rotatable mirrors that
+ * have been removed from their turntables; light passes those cells unchanged.
+ */
+export function traceBeam(
+	level: BeamLevel,
+	orientations: readonly number[],
+	absent: ReadonlySet<number> = new Set(),
+): BeamTrace {
 	const { cols, rows } = getGridSize(level)
 	const mirrorIndex = new Map<string, number>()
 	getRotatableMirrors(level).forEach((cell, index) =>
@@ -116,8 +124,10 @@ export function traceBeam(level: BeamLevel, orientations: readonly number[]): Be
 
 		let mirror: '/' | '\\' | null = null
 		if (cell === '/' || cell === '\\') mirror = cell
-		if (cell === 'm')
-			mirror = orientations[mirrorIndex.get(`${col},${row}`) ?? 0] === 1 ? '\\' : '/'
+		if (cell === 'm') {
+			const index = mirrorIndex.get(`${col},${row}`) ?? 0
+			if (!absent.has(index)) mirror = orientations[index] === 1 ? '\\' : '/'
+		}
 
 		if (mirror) {
 			direction = reflect(direction, mirror)

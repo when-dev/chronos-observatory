@@ -4,8 +4,8 @@ export type RoomId = (typeof ROOM_IDS)[number]
 export interface SaveData {
 	version: typeof SAVE_VERSION
 	solved: RoomId[]
-	/** Puzzle state per room: ring steps, mirror orientations, planet positions. */
-	rooms: Partial<Record<RoomId, number[]>>
+	/** Puzzle states by key, e.g. "astrolabe" ring steps or "orrery-mosaic" tile order. */
+	rooms: Record<string, number[]>
 	/** Story progress inside each room, e.g. "amphora-broken" or "lid-open". */
 	flags: Partial<Record<RoomId, string[]>>
 	inventory: string[]
@@ -69,7 +69,7 @@ export function parseSave(raw: string | null): SaveData | null {
 
 	if (typeof candidate.rooms === 'object' && candidate.rooms !== null) {
 		for (const [id, state] of Object.entries(candidate.rooms)) {
-			if (isRoomId(id) && isIntegerArray(state)) save.rooms[id] = state
+			if (isIntegerArray(state)) save.rooms[id] = state
 		}
 	}
 

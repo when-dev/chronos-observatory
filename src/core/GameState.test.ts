@@ -46,7 +46,7 @@ describe('parseSave', () => {
 		expect(save).toEqual({
 			version: 2,
 			solved: ['astrolabe'],
-			rooms: { gallery: [0, 1, 1] },
+			rooms: { gallery: [0, 1, 1], attic: [1] },
 			flags: { astrolabe: ['lid-open'] },
 			inventory: ['gear'],
 			journal: [],

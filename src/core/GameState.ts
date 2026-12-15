@@ -66,11 +66,12 @@ export class GameState {
 		this.persist()
 	}
 
-	getRoomState(id: RoomId): readonly number[] | undefined {
+	/** Puzzle state by key; rooms with several puzzles use keys like "orrery-mosaic". */
+	getRoomState(id: string): readonly number[] | undefined {
 		return this.data.rooms[id]
 	}
 
-	setRoomState(id: RoomId, state: readonly number[]): void {
+	setRoomState(id: string, state: readonly number[]): void {
 		this.data.rooms[id] = [...state]
 		this.persist()
 	}
